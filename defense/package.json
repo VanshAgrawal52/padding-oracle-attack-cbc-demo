@@ -1,0 +1,15 @@
+{
+  "name": "padding-oracle-defense-server",
+  "version": "1.0.0",
+  "description": "Secure server defending against Padding Oracle Attack using AES-256-GCM",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

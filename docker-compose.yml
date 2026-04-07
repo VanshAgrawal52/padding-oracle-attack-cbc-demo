@@ -1,0 +1,47 @@
+version: '3.9'
+
+services:
+  # Vulnerable server - demonstrates the padding oracle attack
+  vulnerable-server:
+    build:
+      context: ./server
+      dockerfile: ../docker/Dockerfile
+    container_name: padding-oracle-vulnerable
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    networks:
+      - padding-oracle-network
+    restart: unless-stopped
+
+  # Secure server - demonstrates defense against the attack
+  defense-server:
+    build:
+      context: ./defense
+      dockerfile: ../docker/Dockerfile
+    container_name: padding-oracle-defense
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health', (r) => {if (r.statusCode !== 200) throw new Error(r.statusCode)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+    networks:
+      - padding-oracle-network
+    restart: unless-stopped
+
+networks:
+  padding-oracle-network:
+    driver: bridge
